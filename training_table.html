@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Training Attendance Table</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #F4F5F7;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .wrap { width: 100%; max-width: 780px; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes headFade {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes accentGrow {
+      from { height: 0; }
+      to   { height: 100%; }
+    }
+    @keyframes popIn {
+      0%   { transform: scale(0.75); opacity: 0; }
+      70%  { transform: scale(1.06); }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+
+    .tbl-card {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #E2E4E9;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+      background: #ffffff;
+    }
+
+    .tbl-head {
+      display: grid;
+      grid-template-columns: 2.4fr 1fr 1fr;
+      padding: 0.9rem 1.5rem;
+      background: #2C2C2A;
+      animation: headFade 0.5s ease both;
+    }
+    .tbl-head span {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #D3D1C7;
+    }
+    .tbl-head span:not(:first-child) { text-align: center; }
+
+    .tbl-row {
+      display: grid;
+      grid-template-columns: 2.4fr 1fr 1fr;
+      align-items: center;
+      padding: 1.2rem 1.5rem;
+      border-bottom: 1px solid #F0F1F3;
+      background: #ffffff;
+      opacity: 0;
+      position: relative;
+      animation: fadeSlideIn 0.5s ease forwards;
+      transition: background 0.2s, transform 0.2s;
+      cursor: default;
+    }
+    .tbl-row:last-child { border-bottom: none; }
+    .tbl-row:hover { background: #FAFAFA; transform: translateX(4px); }
+    .tbl-row:nth-child(1) { animation-delay: 0.15s; }
+    .tbl-row:nth-child(2) { animation-delay: 0.30s; }
+    .tbl-row:nth-child(3) { animation-delay: 0.45s; }
+
+    .row-accent {
+      position: absolute;
+      left: 0; top: 0;
+      width: 4px; height: 100%;
+      animation: accentGrow 0.5s ease both;
+    }
+    .acc-1 { background: #7F77DD; animation-delay: 0.15s; }
+    .acc-2 { background: #378ADD; animation-delay: 0.30s; }
+    .acc-3 { background: #1D9E75; animation-delay: 0.45s; }
+
+    .row-left { display: flex; flex-direction: column; gap: 3px; padding-left: 6px; }
+
+    .rn-name  { font-size: 14px; font-weight: 600; color: #1A1A2E; }
+    .rn-topic { font-size: 12px; color: #555770; margin-top: 1px; }
+    .rn-desc  { font-size: 11px; color: #9395A5; margin-top: 1px; }
+
+    .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+    .chip {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 18px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      animation: popIn 0.45s ease both;
+      transition: transform 0.18s;
+    }
+    .chip:hover { transform: scale(1.06); }
+
+    .ch-g  { background: #639922; color: #fff; animation-delay: 0.30s; }
+    .ch-g2 { background: #639922; color: #fff; animation-delay: 0.45s; }
+    .ch-g3 { background: #639922; color: #fff; animation-delay: 0.60s; }
+    .ch-a  { background: #EF9F27; color: #fff; animation-delay: 0.35s; }
+    .ch-c  { background: #D85A30; color: #fff; animation-delay: 0.50s; }
+    .ch-p  { background: #D4537E; color: #fff; animation-delay: 0.65s; }
+
+    .chip-icon {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .icon-check { background: rgba(255,255,255,0.3); }
+    .icon-x     { background: rgba(255,255,255,0.3); }
+
+    .pct-txt {
+      font-size: 11px;
+      font-weight: 500;
+      color: #9395A5;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="tbl-card">
+
+      <div class="tbl-head">
+        <span>Training program</span>
+        <span>Attended</span>
+        <span>Not attended</span>
+      </div>
+
+      <!-- Row 1: PF -->
+      <div class="tbl-row">
+        <div class="row-accent acc-1"></div>
+        <div class="row-left">
+          <div class="rn-name">Provident fund</div>
+          <div class="rn-topic">Retirement savings &amp; employee benefits</div>
+          <div class="rn-desc">PF contributions, withdrawal rules &amp; employer obligations</div>
+        </div>
+        <div class="cell">
+          <div class="chip ch-g">
+            <span class="chip-icon icon-check">✓</span>
+            5,752
+          </div>
+          <span class="pct-txt">98.1% attended</span>
+        </div>
+        <div class="cell">
+          <div class="chip ch-a">
+            <span class="chip-icon icon-x">✕</span>
+            111
+          </div>
+          <span class="pct-txt">1.9% absent</span>
+        </div>
+      </div>
+
+      <!-- Row 2: ESI -->
+      <div class="tbl-row">
+        <div class="row-accent acc-2"></div>
+        <div class="row-left">
+          <div class="rn-name">Employee state insurance</div>
+          <div class="rn-topic">Health coverage &amp; medical benefits</div>
+          <div class="rn-desc">ESI registration, claim process &amp; benefit entitlements</div>
+        </div>
+        <div class="cell">
+          <div class="chip ch-g2">
+            <span class="chip-icon icon-check">✓</span>
+            37
+          </div>
+          <span class="pct-txt">0.6% attended</span>
+        </div>
+        <div class="cell">
+          <div class="chip ch-c">
+            <span class="chip-icon icon-x">✕</span>
+            5,826
+          </div>
+          <span class="pct-txt">99.4% absent</span>
+        </div>
+      </div>
+
+      <!-- Row 3: PT -->
+      <div class="tbl-row">
+        <div class="row-accent acc-3"></div>
+        <div class="row-left">
+          <div class="rn-name">Professional tax</div>
+          <div class="rn-topic">State tax compliance &amp; deductions</div>
+          <div class="rn-desc">PT slabs, deduction schedule &amp; filing compliance</div>
+        </div>
+        <div class="cell">
+          <div class="chip ch-g3">
+            <span class="chip-icon icon-check">✓</span>
+            63
+          </div>
+          <span class="pct-txt">1.1% attended</span>
+        </div>
+        <div class="cell">
+          <div class="chip ch-p">
+            <span class="chip-icon icon-x">✕</span>
+            5,800
+          </div>
+          <span class="pct-txt">98.9% absent</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>
