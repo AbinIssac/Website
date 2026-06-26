@@ -665,6 +665,11 @@
       min-height: 89vh;
       height: 100%;
     }
+    .heromobile{
+      position: absolute;
+    top: 18%;
+    padding: 0px 25px;
+    }
     .hero-orb-1 { width: 280px; height: 280px; }
     .hero-orb-2 { width: 220px; height: 220px; }
     .hero-orb-3 { width: 180px; height: 180px; }
