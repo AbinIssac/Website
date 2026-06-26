@@ -1,223 +1,1391 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Training Attendance Table</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #F4F5F7;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem;
-    }
-
-    .wrap { width: 100%; max-width: 780px; }
-
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(18px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes headFade {
-      from { opacity: 0; transform: translateY(-10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes accentGrow {
-      from { height: 0; }
-      to   { height: 100%; }
-    }
-    @keyframes popIn {
-      0%   { transform: scale(0.75); opacity: 0; }
-      70%  { transform: scale(1.06); }
-      100% { transform: scale(1);   opacity: 1; }
-    }
-
-    .tbl-card {
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid #E2E4E9;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.07);
-      background: #ffffff;
-    }
-
-    .tbl-head {
-      display: grid;
-      grid-template-columns: 2.4fr 1fr 1fr;
-      padding: 0.9rem 1.5rem;
-      background: #2C2C2A;
-      animation: headFade 0.5s ease both;
-    }
-    .tbl-head span {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #D3D1C7;
-    }
-    .tbl-head span:not(:first-child) { text-align: center; }
-
-    .tbl-row {
-      display: grid;
-      grid-template-columns: 2.4fr 1fr 1fr;
-      align-items: center;
-      padding: 1.2rem 1.5rem;
-      border-bottom: 1px solid #F0F1F3;
-      background: #ffffff;
-      opacity: 0;
-      position: relative;
-      animation: fadeSlideIn 0.5s ease forwards;
-      transition: background 0.2s, transform 0.2s;
-      cursor: default;
-    }
-    .tbl-row:last-child { border-bottom: none; }
-    .tbl-row:hover { background: #FAFAFA; transform: translateX(4px); }
-    .tbl-row:nth-child(1) { animation-delay: 0.15s; }
-    .tbl-row:nth-child(2) { animation-delay: 0.30s; }
-    .tbl-row:nth-child(3) { animation-delay: 0.45s; }
-
-    .row-accent {
-      position: absolute;
-      left: 0; top: 0;
-      width: 4px; height: 100%;
-      animation: accentGrow 0.5s ease both;
-    }
-    .acc-1 { background: #7F77DD; animation-delay: 0.15s; }
-    .acc-2 { background: #378ADD; animation-delay: 0.30s; }
-    .acc-3 { background: #1D9E75; animation-delay: 0.45s; }
-
-    .row-left { display: flex; flex-direction: column; gap: 3px; padding-left: 6px; }
-
-    .rn-name  { font-size: 14px; font-weight: 600; color: #1A1A2E; }
-    .rn-topic { font-size: 12px; color: #555770; margin-top: 1px; }
-    .rn-desc  { font-size: 11px; color: #9395A5; margin-top: 1px; }
-
-    .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-
-    .chip {
-      font-size: 13px;
-      font-weight: 600;
-      padding: 6px 18px;
-      border-radius: 99px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      animation: popIn 0.45s ease both;
-      transition: transform 0.18s;
-    }
-    .chip:hover { transform: scale(1.06); }
-
-    .ch-g  { background: #639922; color: #fff; animation-delay: 0.30s; }
-    .ch-g2 { background: #639922; color: #fff; animation-delay: 0.45s; }
-    .ch-g3 { background: #639922; color: #fff; animation-delay: 0.60s; }
-    .ch-a  { background: #EF9F27; color: #fff; animation-delay: 0.35s; }
-    .ch-c  { background: #D85A30; color: #fff; animation-delay: 0.50s; }
-    .ch-p  { background: #D4537E; color: #fff; animation-delay: 0.65s; }
-
-    .chip-icon {
-      width: 16px; height: 16px;
-      border-radius: 50%;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 10px; font-weight: 700;
-      flex-shrink: 0;
-    }
-    .icon-check { background: rgba(255,255,255,0.3); }
-    .icon-x     { background: rgba(255,255,255,0.3); }
-
-    .pct-txt {
-      font-size: 11px;
-      font-weight: 500;
-      color: #9395A5;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iHits – Experience AI in Action</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+<!-- PDF.js – renders PDFs on canvas; works on Android WebView, iOS Safari, all desktop browsers -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  // Point PDF.js to its worker (same CDN version)
+  if (typeof pdfjsLib !== 'undefined') {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+</script>
 </head>
 <body>
-  <div class="wrap">
-    <div class="tbl-card">
 
-      <div class="tbl-head">
-        <span>Training program</span>
-        <span>Attended</span>
-        <span>Not attended</span>
-      </div>
+<nav>
+  <button class="nav-logo" onclick="goHome()" aria-label="iHits Home">i<span>Hits</span></button>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('experience',this)"><span>✨ Experience AI</span></button>
+    <button class="nav-tab" onclick="showTab('ai-at-ihits',this)"><span>🤖 AI @ iHits</span></button>
+    <button class="nav-tab" onclick="showTab('clients',this)"><span>🏢 Our Clients</span></button>
+    <button class="nav-tab" onclick="showTab('explore',this)"><span>🚀 Explore iHits</span></button>
+  </div>
+</nav>
 
-      <!-- Row 1: PF -->
-      <div class="tbl-row">
-        <div class="row-accent acc-1"></div>
-        <div class="row-left">
-          <div class="rn-name">Provident fund</div>
-          <div class="rn-topic">Retirement savings &amp; employee benefits</div>
-          <div class="rn-desc">PF contributions, withdrawal rules &amp; employer obligations</div>
-        </div>
-        <div class="cell">
-          <div class="chip ch-g">
-            <span class="chip-icon icon-check">✓</span>
-            5,752
-          </div>
-          <span class="pct-txt">98.1% attended</span>
-        </div>
-        <div class="cell">
-          <div class="chip ch-a">
-            <span class="chip-icon icon-x">✕</span>
-            111
-          </div>
-          <span class="pct-txt">1.9% absent</span>
-        </div>
-      </div>
+<!-- ══════════════ TAB 1: EXPERIENCE AI ══════════════ -->
+<section id="tab-experience" class="tab-section active">
 
-      <!-- Row 2: ESI -->
-      <div class="tbl-row">
-        <div class="row-accent acc-2"></div>
-        <div class="row-left">
-          <div class="rn-name">Employee state insurance</div>
-          <div class="rn-topic">Health coverage &amp; medical benefits</div>
-          <div class="rn-desc">ESI registration, claim process &amp; benefit entitlements</div>
-        </div>
-        <div class="cell">
-          <div class="chip ch-g2">
-            <span class="chip-icon icon-check">✓</span>
-            37
-          </div>
-          <span class="pct-txt">0.6% attended</span>
-        </div>
-        <div class="cell">
-          <div class="chip ch-c">
-            <span class="chip-icon icon-x">✕</span>
-            5,826
-          </div>
-          <span class="pct-txt">99.4% absent</span>
-        </div>
+  <!-- STEP 1: HERO -->
+  <div id="step-1" class="step active">
+    <div class="hero">
+      <!-- Orbs -->
+      <div class="hero-orb hero-orb-1"></div>
+      <div class="hero-orb hero-orb-2"></div>
+      <div class="hero-orb hero-orb-3"></div>
+      <!-- Stars -->
+      <div class="star" style="width:3px;height:3px;top:12%;left:15%;--d:2.5s;--delay:.3s"></div>
+      <div class="star" style="width:2px;height:2px;top:25%;left:80%;--d:3.2s;--delay:1s"></div>
+      <div class="star" style="width:4px;height:4px;top:60%;left:8%;--d:4s;--delay:.5s"></div>
+      <div class="star" style="width:2px;height:2px;top:70%;left:90%;--d:2.8s;--delay:1.5s"></div>
+      <div class="star" style="width:3px;height:3px;top:40%;left:92%;--d:3.5s;--delay:.8s"></div>
+      <div class="star" style="width:2px;height:2px;top:80%;left:50%;--d:2.2s;--delay:.2s"></div>
+      <!-- Floating chips -->
+      <div class="hero-chips">
+        <div class="hero-chip" style="top:18%;left:6%;--d:7s;--delay:0s">🧠 AI Persona</div>
+        <div class="hero-chip" style="top:30%;right:5%;--d:8s;--delay:1s">🎨 Caricature</div>
+        <div class="hero-chip" style="bottom:30%;left:4%;--d:6s;--delay:.5s">📊 Analytics</div>
+        <div class="hero-chip" style="bottom:20%;right:6%;--d:9s;--delay:2s">🤖 ESSA</div>
+        <div class="hero-chip" style="top:55%;left:3%;--d:7.5s;--delay:1.5s">📝 Smart Hiring</div>
+        <div class="hero-chip" style="top:45%;right:3%;--d:8.5s;--delay:.7s">💡 Predict</div>
       </div>
+      <div class="hero-pill">
+        <span>Live Demo · NIPM Event 2026</span>
+      </div>
+      <h1>Experience <em>AI</em><br>in Action</h1>
+      <p>Discover how AI can create personalised experiences and transform the way businesses work. Let's begin with something fun.</p>
+      <button class="btn-primary" onclick="regOpenModal()">
+        <span>Start Your AI Experience</span>
+        <span class="arrow">→</span>
+      </button>
+    </div>
+  </div>
 
-      <!-- Row 3: PT -->
-      <div class="tbl-row">
-        <div class="row-accent acc-3"></div>
-        <div class="row-left">
-          <div class="rn-name">Professional tax</div>
-          <div class="rn-topic">State tax compliance &amp; deductions</div>
-          <div class="rn-desc">PT slabs, deduction schedule &amp; filing compliance</div>
-        </div>
-        <div class="cell">
-          <div class="chip ch-g3">
-            <span class="chip-icon icon-check">✓</span>
-            63
+  <!-- ══════ REGISTRATION MODAL ══════ -->
+
+  <div id="regOverlay" onclick="if(event.target===this)regCloseModal()">
+    <div id="regModal" role="dialog" aria-modal="true" aria-labelledby="regModalTitle">
+
+      <button class="reg-close" onclick="regCloseModal()" aria-label="Close">✕</button>
+
+      <div class="reg-pill">✨ NIPM Event 2026</div>
+      <h2 class="reg-title" id="regModalTitle">Join the <em>AI Experience</em></h2>
+      <p class="reg-sub">Tell us a little about yourself to get started — it only takes a second.</p>
+
+      <form id="regForm" autocomplete="on" onsubmit="return false">
+
+        <div class="reg-row">
+          <div class="reg-field">
+            <label class="reg-label" for="reg-name">👤Name <span style="color:#FF4D8F">*</span></label>
+            <input class="reg-input" type="text" id="reg-name"
+              placeholder="Your full name" autocomplete="name" required>
           </div>
-          <span class="pct-txt">1.1% attended</span>
-        </div>
-        <div class="cell">
-          <div class="chip ch-p">
-            <span class="chip-icon icon-x">✕</span>
-            5,800
+          <div class="reg-field">
+            <label class="reg-label" for="reg-company">🏢 Company <span style="color:#FF4D8F">*</span></label>
+            <input class="reg-input" type="text" id="reg-company"
+              placeholder="Company name" autocomplete="organization" required>
           </div>
-          <span class="pct-txt">98.9% absent</span>
         </div>
-      </div>
+
+        <div class="reg-field">
+          <label class="reg-label" for="reg-email">📧 Email Address <span style="color:#FF4D8F">*</span></label>
+          <input class="reg-input" type="email" id="reg-email"
+            placeholder="your.email@example.com"
+            autocomplete="email" inputmode="email" required>
+        </div>
+
+        <div class="reg-field">
+          <label class="reg-label" for="reg-phone">📱 Phone Number <span style="color:rgba(255,255,255,0.3);font-weight:500;text-transform:none;letter-spacing:0"></span></label>
+          <input class="reg-input" type="tel" id="reg-phone"
+            placeholder="+91 98765 43210"
+            autocomplete="tel" inputmode="tel">
+        </div>
+
+        <div class="reg-msg" id="reg-msg"></div>
+
+        <button type="submit" class="reg-submit" id="reg-submit-btn" onclick="regSubmit()">
+          <span>🚀</span> Start My AI Experience
+        </button>
+
+      </form>
+
+      <p class="reg-privacy">🔒 Your information is kept private and used only for this event.</p>
 
     </div>
   </div>
+
+
+  <div id="step-2" class="step">
+    <div class="step-wrap" style="max-width:760px">
+      <div class="step-header">
+        <div class="step-badge">🤖 Explore AI Tools</div>
+        <h2>AI EXPERIENCE STUDIO</h2>
+        <p class="sub">Experience AI in Action
+Tap a tool below to experience iHits&#39; AI-powered HR solutions.</p>
+      </div>
+      <div class="progress-dots">
+        <div class="dot done"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+
+      <div class="ai-tool-selector">
+        <button class="ai-tool-card" onclick="selectTool('caricature')">
+          <div class="ai-tool-glow" style="--glow-color:rgba(255,217,61,0.35)"></div>
+          <div class="ai-tool-icon-wrap" style="background:linear-gradient(135deg,#FFD93D,#FF6B35)">
+            <span class="ai-tool-icon">🎨</span>
+          </div>
+          <div class="ai-tool-body">
+            <h3 class="ai-tool-title">AI Caricature Generator</h3>
+            <p class="ai-tool-desc">Snap a selfie and watch AI transform your photo into a fun, personalised caricature — powered by generative AI in real time.</p>
+            <span class="ai-tool-tag" style="background:rgba(255,217,61,0.12);color:#cc9900;border-color:rgba(255,217,61,0.4)">Creative AI</span>
+          </div>
+          <div class="ai-tool-arrow">→</div>
+        </button>
+
+        <button class="ai-tool-card" onclick="selectTool('resume')">
+          <div class="ai-tool-glow" style="--glow-color:rgba(91,58,255,0.35)"></div>
+          <div class="ai-tool-icon-wrap" style="background:linear-gradient(135deg,#5B3AFF,#7B5FFF)">
+            <span class="ai-tool-icon">📄</span>
+          </div>
+          <div class="ai-tool-body">
+            <h3 class="ai-tool-title">Resume Screening</h3>
+            <p class="ai-tool-desc">Upload a resume and a job description — watch AI rank, score, and surface the best-fit candidates in seconds.</p>
+            <span class="ai-tool-tag">Smart Hiring</span>
+          </div>
+          <div class="ai-tool-arrow">→</div>
+        </button>
+
+        <button class="ai-tool-card" onclick="selectTool('attrition')">
+          <div class="ai-tool-glow" style="--glow-color:rgba(0,212,160,0.35)"></div>
+          <div class="ai-tool-icon-wrap" style="background:linear-gradient(135deg,#00D4A0,#00b38a)">
+            <span class="ai-tool-icon">📊</span>
+          </div>
+          <div class="ai-tool-body">
+            <h3 class="ai-tool-title">Attrition Prediction</h3>
+            <p class="ai-tool-desc">See how AI analyses employee patterns, attendance, and engagement signals to predict who might leave — before they do.</p>
+            <span class="ai-tool-tag" style="background:rgba(0,212,160,0.12);color:#00b38a;border-color:rgba(0,212,160,0.3)">Predict & Retain</span>
+          </div>
+          <div class="ai-tool-arrow">→</div>
+        </button>
+
+        <button class="ai-tool-card" onclick="selectTool('mood')">
+          <div class="ai-tool-glow" style="--glow-color:rgba(255,77,143,0.35)"></div>
+          <div class="ai-tool-icon-wrap" style="background:linear-gradient(135deg,#FF4D8F,#FF6B35)">
+            <span class="ai-tool-icon">😊</span>
+          </div>
+          <div class="ai-tool-body">
+            <h3 class="ai-tool-title">Mood Generation</h3>
+            <p class="ai-tool-desc">Experience AI-driven pulse surveys that capture real-time employee sentiment and surface wellbeing insights instantly.</p>
+            <span class="ai-tool-tag" style="background:rgba(255,77,143,0.1);color:#FF4D8F;border-color:rgba(255,77,143,0.3)">Employee Experience</span>
+          </div>
+          <div class="ai-tool-arrow">→</div>
+        </button>
+      </div>
+
+      <p style="text-align:center;font-size:0.82rem;color:var(--mid);margin-top:32px">Select any tool to begin your live AI demo</p>
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- STEP 3: REGISTRATION -->
+  <div id="step-3" class="step">
+    <div class="step-wrap" style="max-width:580px">
+      <div class="step-header">
+        <div class="step-badge">📝 Step 2 of 2 · Register</div>
+        <h2>Almost There!</h2>
+        <p class="sub">Generate your personalised AI experience and unlock your exclusive event gift.</p>
+      </div>
+      <div class="progress-dots">
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="form-wrap">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>👤 Name</label>
+            <input type="text" id="reg-name" placeholder="Your full name" />
+          </div>
+          <div class="form-group">
+            <label>🏢 Company Name</label>
+            <input type="text" id="reg-company" placeholder="Your organisation" />
+          </div>
+          <div class="form-group">
+            <label>💼 Designation</label>
+            <input type="text" id="reg-designation" placeholder="Your role" />
+          </div>
+          <div class="form-group">
+            <label>📱 Mobile Number</label>
+            <input type="tel" id="reg-mobile" placeholder="+91 XXXXX XXXXX" />
+          </div>
+        </div>
+        <div class="consent-row">
+          <input type="checkbox" id="consent" />
+          <label for="consent">I agree to be contacted by iHits regarding products and services.</label>
+        </div>
+      </div>
+      <div class="flex-center">
+        <button class="btn-primary" onclick="generateExperience()">
+          <span>Generate My AI Experience ✨</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: PORTRAIT REVEAL -->
+  <div id="step-4" class="step">
+    <div class="step-wrap" style="max-width:620px">
+      <div class="step-header">
+        <div class="step-badge">🎨 Your AI Portrait</div>
+        <h2 id="reveal-greeting">Here you go!</h2>
+        <p class="sub">Your unique AI work persona has been created.</p>
+      </div>
+      <div class="progress-dots">
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="portrait-card">
+        <div class="portrait-rings">
+          <div class="portrait-ring"></div>
+          <div class="portrait-ring"></div>
+          <div class="portrait-ring"></div>
+        </div>
+        <div class="portrait-avatar" id="portrait-emoji">🎨</div>
+        <div class="portrait-name" id="portrait-title">The Visionary</div>
+        <div class="portrait-tagline" id="portrait-tagline">Creating possibilities. Inspiring change.</div>
+        <div class="portrait-credit">Created with iHits AI</div>
+      </div>
+      <div class="portrait-actions">
+        <button class="btn-outline" onclick="downloadPortrait()">⬇ Download Portrait</button>
+        <button class="btn-outline" onclick="shareLinkedIn()">🔗 Share on LinkedIn</button>
+      </div>
+      <div class="flex-center mt-32">
+        <button class="btn-primary" onclick="goStep(5)"><span>See What Powers This</span><span class="arrow">→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: AI CAPABILITIES -->
+  <div id="step-5" class="step">
+    <div class="step-wrap">
+      <div class="step-header">
+        <div class="step-badge">🚀 Beyond the Portrait</div>
+        <h2>The Intelligence Behind iHits</h2>
+        <p class="sub">The same intelligence powering your portrait is helping organisations reimagine HR. Take a quick look before collecting your surprise gift.</p>
+      </div>
+      <div class="progress-dots">
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot active"></div>
+      </div>
+      <div class="tiles-grid">
+        <div class="tile">
+          <span class="tile-icon">📝</span>
+          <h3>Hire Smarter</h3>
+          <ul>
+            <li>AI-Powered Job Description Generation</li>
+            <li>Smart Resume Screening & Ranking</li>
+          </ul>
+        </div>
+        <div class="tile">
+          <span class="tile-icon">💬</span>
+          <h3>Enhance Employee Experience</h3>
+          <ul>
+            <li>ESSA – Employee Self-Service AI Assistant</li>
+            <li>AI Caricature Generation</li>
+          </ul>
+        </div>
+        <div class="tile">
+          <span class="tile-icon">📄</span>
+          <h3>Automate Operations</h3>
+          <ul>
+            <li>Document Intelligence Suite</li>
+          </ul>
+        </div>
+        <div class="tile">
+          <span class="tile-icon">📊</span>
+          <h3>Predict & Grow</h3>
+          <ul>
+            <li>Employee Attrition Prediction Engine</li>
+            <li>AI E-Learning Content Creator</li>
+          </ul>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-pill"><strong>350+</strong><span>Trusted Organisations</span></div>
+        <div class="stat-pill"><strong>300K+</strong><span>Users Supported</span></div>
+      </div>
+      <div class="flex-center">
+        <button class="btn-primary" onclick="goStep(6)"><span>Collect My Gift 🎁</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6: GIFT -->
+  <div id="step-6" class="step">
+    <div class="step-wrap" style="max-width:580px">
+      <div id="confetti-wrap" class="confetti-wrap"></div>
+      <div class="step-header">
+        <div class="step-badge">🎁 Surprise Gift Ready!</div>
+        <h2>Thank you for exploring AI with iHits</h2>
+      </div>
+      <div class="gift-card">
+        <h3>Your Exclusive Coupon Code</h3>
+        <p>Present this code at the iHits counter to collect your gift.</p>
+        <div class="coupon-code" id="coupon-display">IHITS-AI-7842</div>
+        <div class="verify-box">
+          <strong>Counter Verification — Staff can verify using:</strong>
+          <span id="verify-details">Coupon Code · Name · Company · Mobile</span>
+        </div>
+      </div>
+      <button class="btn-primary" style="width:100%;justify-content:center" onclick="redeemCounter()">
+        <span>🎯 Redeem at the iHits Counter</span>
+      </button>
+      <div style="margin-top:20px;text-align:center">
+        <button class="btn-outline" onclick="restartFlow()">← Start Over</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP RS: RESUME SCREENING -->
+  <div id="step-rs" class="step">
+    <div class="rs-wrap">
+      <!-- SVG gradient defs for timer -->
+      <svg width="0" height="0" style="position:absolute">
+        <defs>
+          <linearGradient id="rsTimerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#5B3AFF"/>
+            <stop offset="100%" stop-color="#FF4D8F"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Back -->
+      <div class="rs-back-bar">
+        <button class="rs-back-btn" onclick="goStep(2)">← Back to AI Tools</button>
+      </div>
+
+      <!-- Hero -->
+      <div class="rs-hero">
+        <div class="rs-hero-pill"><span>📄 Smart Hiring · Live Demo</span></div>
+        <h1>AI <em>Resume</em> Screening</h1>
+        <p>Can you outpick our AI? Read the job description, review 3 candidate resumes, make your choice — then see how AI ranks them in seconds.</p>
+      </div>
+
+      <!-- Confetti container -->
+      <div class="rs-confetti-wrap" id="rsConfettiWrap"></div>
+
+      <!-- ── SCREEN A: Intro ── -->
+      <div id="rsIntroScreen" class="rs-screen rs-active">
+        <div style="padding:0 24px">
+          <div class="rs-intro-card">
+            <div class="rs-steps-row">
+              <div class="rs-step-item"><div class="rs-step-num">1</div><p>Read the Job Description</p></div>
+              <div class="rs-step-item"><div class="rs-step-num">2</div><p>Review 3 Candidate Resumes</p></div>
+              <div class="rs-step-item"><div class="rs-step-num">3</div><p>Select the Best Candidate</p></div>
+              <div class="rs-step-item"><div class="rs-step-num">4</div><p>Compare with AI Decision</p></div>
+            </div>
+            <button class="rs-start-btn" onclick="rsStartChallenge()">
+              <span>Start the Challenge</span><span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SCREEN B: Challenge ── -->
+      <div id="rsChallengeScreen" class="rs-screen">
+        <div class="rs-challenge-inner">
+
+          <!-- Job Description -->
+          <div class="rs-jd-card">
+            <div class="rs-section-label">📋 Job Description</div>
+            <div class="rs-job-title">Data Analyst</div>
+            <div class="rs-skills-label">Required Skills</div>
+            <div class="rs-skills-wrap">
+              <span class="rs-skill-chip">Python</span>
+              <span class="rs-skill-chip">SQL</span>
+              <span class="rs-skill-chip">Power BI</span>
+              <span class="rs-skill-chip">Data Visualization</span>
+              <span class="rs-skill-chip">Machine Learning</span>
+              <span class="rs-skill-chip">Predictive Analytics</span>
+              <span class="rs-skill-chip">Business Reporting</span>
+              <span class="rs-skill-chip">Data Cleaning</span>
+              <span class="rs-skill-chip">Dashboard Development</span>
+            </div>
+            <div class="rs-skills-label" style="margin-top:4px">Key Responsibilities</div>
+            <ul class="rs-resp-list">
+              <li>Build interactive dashboards and data visualisations</li>
+              <li>Analyse business data and surface actionable insights</li>
+              <li>Create detailed performance reports for stakeholders</li>
+              <li>Forecast trends and patterns using predictive models</li>
+              <li>Present findings clearly to cross-functional teams</li>
+            </ul>
+          </div>
+
+          <!-- Timer -->
+          <div class="rs-timer-wrap">
+            <div class="rs-timer-ring">
+              <svg class="rs-timer-svg" viewBox="0 0 120 120">
+                <circle class="rs-timer-bg" cx="60" cy="60" r="52"/>
+                <circle class="rs-timer-prog" id="rsTimerCircle" cx="60" cy="60" r="52"/>
+              </svg>
+              <div class="rs-timer-text">
+                <div class="rs-timer-num" id="rsTimerDisplay">0</div>
+                <div class="rs-timer-unit">sec</div>
+              </div>
+            </div>
+            <div class="rs-timer-msg" id="rsTimerMsg">Reading time remaining</div>
+          </div>
+
+          <!-- Resume cards -->
+          <div class="rs-resumes-grid">
+            <div class="rs-resume-card" id="rsCard1">
+              <div class="rs-resume-head">
+                <h4>Resume 1</h4>
+                <!-- <span class="rs-badge">Electronic Engineer</span> -->
+              </div>
+              <div class="rs-pdf-wrap" id="rsPdfWrap1">
+                <!-- PDF viewer injected by rsPdfInit() -->
+              </div>
+              <button class="rs-select-btn rs-select-btn--locked" id="rsBtn1" onclick="rsSelectResume(1)">Select Resume 1</button>
+            </div>
+            <div class="rs-resume-card" id="rsCard2">
+              <div class="rs-resume-head">
+                <h4>Resume 2</h4>
+                <!-- <span class="rs-badge">Mechanical Engineer</span> -->
+              </div>
+              <div class="rs-pdf-wrap" id="rsPdfWrap2">
+                <!-- PDF viewer injected by rsPdfInit() -->
+              </div>
+              <button class="rs-select-btn rs-select-btn--locked" id="rsBtn2" onclick="rsSelectResume(2)">Select Resume 2</button>
+            </div>
+            <div class="rs-resume-card" id="rsCard3">
+              <div class="rs-resume-head">
+                <h4>Resume 3</h4>
+                <!-- <span class="rs-badge">Data Analyst</span> -->
+              </div>
+              <div class="rs-pdf-wrap" id="rsPdfWrap3">
+                <!-- PDF viewer injected by rsPdfInit() -->
+              </div>
+              <button class="rs-select-btn rs-select-btn--locked" id="rsBtn3" onclick="rsSelectResume(3)">Select Resume 3</button>
+            </div>
+          </div>
+
+          <!-- Early-click popup modal — "No no no" redesign -->
+          <div id="rsEarlyClickOverlay" onclick="if(event.target===this)rsCloseEarlyPopup()" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.72); backdrop-filter:blur(6px); align-items:center; justify-content:center;">
+            <div id="rsEarlyClickModal" style="background:linear-gradient(160deg,#13103a 0%,#1c1250 55%,#12102e 100%); border:1px solid rgba(110,80,255,0.35); border-radius:28px; padding:40px 32px 36px; max-width:380px; width:92%; text-align:center; box-shadow:0 40px 100px rgba(0,0,0,0.7),0 0 0 1px rgba(255,255,255,0.04); animation:popIn 0.35s cubic-bezier(.34,1.56,.64,1) both; position:relative; overflow:hidden;">
+
+              <!-- subtle top shimmer bar -->
+              <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#5B3AFF,#a78bfa,#FF4D8F);border-radius:28px 28px 0 0;"></div>
+
+              <!-- Robot illustration -->
+              <div style="margin-bottom:18px;position:relative;display:inline-block;">
+                <!-- glow behind robot -->
+                <div style="position:absolute;inset:-12px;background:radial-gradient(circle,rgba(91,58,255,0.22) 0%,transparent 70%);border-radius:50%;"></div>
+                <!-- robot SVG -->
+                <svg width="88" height="88" viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:relative;z-index:1;filter:drop-shadow(0 8px 24px rgba(91,58,255,0.45))">
+                  <!-- body -->
+                  <rect x="18" y="36" width="52" height="38" rx="12" fill="url(#rbg)"/>
+                  <!-- head -->
+                  <rect x="24" y="14" width="40" height="30" rx="10" fill="url(#rhg)"/>
+                  <!-- antenna -->
+                  <line x1="44" y1="14" x2="44" y2="6" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="44" cy="4" r="3" fill="#FF4D8F"/>
+                  <!-- eyes -->
+                  <circle cx="35" cy="27" r="5" fill="#0d0d20"/>
+                  <circle cx="53" cy="27" r="5" fill="#0d0d20"/>
+                  <circle cx="36" cy="26" r="2" fill="#00D4A0"/>
+                  <circle cx="54" cy="26" r="2" fill="#00D4A0"/>
+                  <!-- thinking mouth -->
+                  <path d="M36 36 Q44 33 52 36" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" fill="none"/>
+                  <!-- arms -->
+                  <rect x="6" y="42" width="12" height="6" rx="3" fill="url(#rhg)"/>
+                  <rect x="70" y="42" width="12" height="6" rx="3" fill="url(#rhg)"/>
+                  <!-- hand on chin gesture -->
+                  <circle cx="12" cy="48" r="4" fill="url(#rhg)"/>
+                  <!-- question mark bubble -->
+                  <circle cx="68" cy="16" r="10" fill="rgba(255,217,61,0.15)" stroke="rgba(255,217,61,0.5)" stroke-width="1.2"/>
+                  <text x="68" y="20" text-anchor="middle" font-size="11" fill="#FFD93D" font-weight="800">?</text>
+                  <defs>
+                    <linearGradient id="rbg" x1="18" y1="36" x2="70" y2="74" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#5B3AFF"/>
+                      <stop offset="100%" stop-color="#7B5FFF"/>
+                    </linearGradient>
+                    <linearGradient id="rhg" x1="24" y1="14" x2="64" y2="44" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#7B5FFF"/>
+                      <stop offset="100%" stop-color="#9d7fff"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+
+              <!-- Title -->
+              <h3 style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; color:#fff; margin-bottom:10px; line-height:1.25;">No no no… 😅</h3>
+
+              <!-- Subtitle -->
+              <p style="font-size:0.92rem; color:rgba(255,255,255,0.65); line-height:1.65; margin-bottom:22px;">
+                I think you're just <strong style="color:#FFD93D;">guessing</strong> the resumes<br>and not reading it properly!
+              </p>
+
+              <!-- Tip card -->
+              <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.09); border-radius:14px; padding:16px 18px; margin-bottom:12px; text-align:left; display:flex; align-items:flex-start; gap:13px;">
+                <span style="font-size:1.3rem;flex-shrink:0;margin-top:1px;">💡</span>
+                <div>
+                  <p style="font-size:0.85rem; color:rgba(255,255,255,0.82); line-height:1.6; margin:0 0 5px;">Take a moment, read the Job Description and all 3 resumes carefully.</p>
+                  <p style="font-size:0.8rem; color:#FF6B8A; font-weight:600; margin:0;">Good decisions come from good reading!</p>
+                </div>
+              </div>
+
+              <!-- Timer hint -->
+              <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:26px;">
+                <span style="font-size:0.98rem;">🕐</span>
+                <p style="font-size:0.8rem; color:rgba(255,255,255,0.4); margin:0;">You have 10 seconds to read and decide.<br>Quality over quick clicks! 👍</p>
+              </div>
+
+              <!-- CTA button -->
+              <button onclick="rsCloseEarlyPopup()"
+                style="background:linear-gradient(135deg,#5B3AFF 0%,#FF4D8F 100%); color:#fff; border:none; border-radius:100px; padding:15px 36px; font-size:0.97rem; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif; transition:all 0.25s; box-shadow:0 8px 28px rgba(91,58,255,0.45); width:100%; letter-spacing:0.01em;"
+                onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 14px 36px rgba(91,58,255,0.6)'"
+                onmouseout="this.style.transform='';this.style.boxShadow='0 8px 28px rgba(91,58,255,0.45)'">
+                Got it, let me read! 😊
+              </button>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SCREEN C: AI Scanning ── -->
+      <div id="rsAnalysisScreen" class="rs-screen">
+        <div style="padding:0 24px">
+          <div class="rs-scan-card">
+            <div class="rs-scan-bot">🤖</div>
+            <h2>AI Analysing Resumes…</h2>
+            <div class="rs-scan-rows">
+              <div class="rs-scan-row"><div class="rs-scan-icon">📄</div><div class="rs-scan-info"><div class="rs-scan-title">Parsing Resume Content</div><div class="rs-scan-bar"><div class="rs-scan-progress"></div></div></div></div>
+              <div class="rs-scan-row"><div class="rs-scan-icon">🔍</div><div class="rs-scan-info"><div class="rs-scan-title">Analysing Skill Match</div><div class="rs-scan-bar"><div class="rs-scan-progress"></div></div></div></div>
+              <div class="rs-scan-row"><div class="rs-scan-icon">📊</div><div class="rs-scan-info"><div class="rs-scan-title">Calculating Job Fit Score</div><div class="rs-scan-bar"><div class="rs-scan-progress"></div></div></div></div>
+              <div class="rs-scan-row"><div class="rs-scan-icon">⚡</div><div class="rs-scan-info"><div class="rs-scan-title">Generating AI Ranking</div><div class="rs-scan-bar"><div class="rs-scan-progress"></div></div></div></div>
+            </div>
+            <div class="rs-ai-counter">
+              <span id="rsAiTimer">0</span>
+              <small>seconds of AI processing</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SCREEN D: Results ── -->
+      <div id="rsResultScreen" class="rs-screen">
+        <div class="rs-result-wrap">
+
+          <!-- Verdict header -->
+          <div class="rs-verdict-header">
+            <div class="rs-verdict-icon" id="rsResultIcon">❌</div>
+            <h2 class="rs-verdict-title" id="rsResultTitle">Different Selections</h2>
+            <p class="rs-verdict-sub">You selected <strong id="rsSelectedName">—</strong></p>
+            <div class="rs-match-pill" id="rsMatchPct">67% Match</div>
+          </div>
+
+          <!-- Time row -->
+          <div class="rs-time-row">
+            <div class="rs-time-item">
+              <div class="rs-time-val" id="rsHumanTime">—</div>
+              <div class="rs-time-lbl">Your Selection Time</div>
+            </div>
+            <div class="rs-time-item">
+              <div class="rs-time-val">3s</div>
+              <div class="rs-time-lbl">AI Analysis Time</div>
+            </div>
+          </div>
+
+          <!-- Side-by-side comparison -->
+          <div class="rs-compare-grid">
+
+            <!-- Your Selection -->
+            <div class="rs-compare-col rs-compare-user">
+              <div class="rs-compare-col-hdr">
+                <span class="rs-compare-col-icon">👤</span>
+                <span class="rs-compare-col-label" style="color:#FF4D8F">Your Selection</span>
+              </div>
+              <div class="rs-compare-card rs-compare-card-user">
+                <h4 class="rs-compare-name" id="rsUserCandidateName">Aleena Jacob (67% Match)</h4>
+                <div class="rs-compare-section">
+                  <div class="rs-compare-section-hdr rs-green">✅ Strengths:</div>
+                  <div class="rs-tags-wrap" id="rsUserStrengths"></div>
+                </div>
+                <div class="rs-compare-section">
+                  <div class="rs-compare-section-hdr rs-red">❌ Weaknesses:</div>
+                  <div class="rs-tags-wrap" id="rsUserWeaknesses"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Selection -->
+            <div class="rs-compare-col rs-compare-ai">
+              <div class="rs-compare-col-hdr">
+                <span class="rs-compare-col-icon">🤖</span>
+                <span class="rs-compare-col-label" style="color:#7B5FFF">AI Selection</span>
+              </div>
+              <div class="rs-compare-card rs-compare-card-ai">
+                <h4 class="rs-compare-name">Rijo Varghese (92% Match)</h4>
+                <div class="rs-ai-recommended">⭐ AI Recommended Choice</div>
+                <div class="rs-compare-section">
+                  <div class="rs-compare-section-hdr rs-green">✅ Strengths:</div>
+                  <div class="rs-tags-wrap">
+                    <span class="rs-ctag rs-ctag-green">Direct Data Analyst Experience</span>
+                    <span class="rs-ctag rs-ctag-green">Python</span>
+                    <span class="rs-ctag rs-ctag-green">SQL</span>
+                    <span class="rs-ctag rs-ctag-green">Power BI</span>
+                    <span class="rs-ctag rs-ctag-green">Sales Forecasting</span>
+                    <span class="rs-ctag rs-ctag-green">Customer Segmentation</span>
+                    <span class="rs-ctag rs-ctag-green">Machine Learning Models</span>
+                    <span class="rs-ctag rs-ctag-green">Business Reporting</span>
+                    <span class="rs-ctag rs-ctag-green">Dashboard Creation</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Insight -->
+          <div class="rs-insight">
+            <h4>💡 AI Insight</h4>
+            <p>You made a decision based on intuition. Our AI evaluated <strong>40+ skills, experience relevance, project alignment, and job-fit indicators</strong> — in under 7 seconds. That's the power of iHits Smart Resume Screening.</p>
+          </div>
+
+          <!-- Actions -->
+          <div class="rs-actions">
+            <button class="rs-btn-ghost" onclick="rsReset()">↺ Try Again</button>
+            <button class="rs-btn-primary" onclick="rsShowLeaderboard()">See Full Ranking 🏆</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── SCREEN E: Leaderboard ── -->
+      <div id="rsLeaderboardScreen" class="rs-screen">
+        <div style="padding:0 24px">
+          <div class="rs-lb-card">
+            <div class="rs-lb-head">
+              <h2>🏆 Leaderboard</h2>
+              <div class="rs-lb-sub">AI Ranking vs Your Choice</div>
+            </div>
+            <div class="rs-lb-list">
+              <div class="rs-lb-item rs-rank1">
+                <div class="rs-lb-rank"><div class="rs-lb-medal">🥇</div><div class="rs-lb-pos">1st</div></div>
+                <div class="rs-lb-info"><h4>Rijo Varghese</h4><p>Data Analyst · Perfect Match</p></div>
+                <div class="rs-lb-score"><div class="rs-score-bar"><div class="rs-score-fill" style="width:92%"></div></div><div class="rs-score-txt">92%</div></div>
+              </div>
+              <div class="rs-lb-item">
+                <div class="rs-lb-rank"><div class="rs-lb-medal">🥈</div><div class="rs-lb-pos">2nd</div></div>
+                <div class="rs-lb-info"><h4>Aleena Jacob</h4><p>Electronic Engineer · Good Skills</p></div>
+                <div class="rs-lb-score"><div class="rs-score-bar"><div class="rs-score-fill" style="width:67%"></div></div><div class="rs-score-txt">67%</div></div>
+              </div>
+              <div class="rs-lb-item">
+                <div class="rs-lb-rank"><div class="rs-lb-medal">🥉</div><div class="rs-lb-pos">3rd</div></div>
+                <div class="rs-lb-info"><h4>Samira Alcaraz</h4><p>Mechanical Engineer · Limited Fit</p></div>
+                <div class="rs-lb-score"><div class="rs-score-bar"><div class="rs-score-fill" style="width:28%"></div></div><div class="rs-score-txt">28%</div></div>
+              </div>
+            </div>
+            <div class="rs-actions">
+              <button class="rs-btn-ghost" onclick="rsReset()">↻ New Challenge</button>
+              <button class="rs-btn-primary" onclick="goStep(2)">← Back to AI Tools</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /rs-wrap -->
+  </div><!-- /step-rs -->
+
+  <!-- STEP AP: ATTRITION PREDICTION -->
+  <div id="step-ap" class="step">
+    <div class="rs-wrap"><!-- reuse dark bg wrapper -->
+
+      <!-- Back -->
+      <div class="rs-back-bar">
+        <button class="rs-back-btn" onclick="goStep(2)">← Back to AI Tools</button>
+      </div>
+
+      <!-- Hero -->
+      <div class="rs-hero">
+        <div class="rs-hero-pill"><span>📊 Predict &amp; Retain · Live Demo</span></div>
+        <h1>AI <em style="background:linear-gradient(135deg,#00D4A0,#7B5FFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Attrition</em> Prediction</h1>
+        <p>Step into the shoes of an HR data analyst. Review employee profiles and predict who's likely to leave — then see how the AI compares.</p>
+      </div>
+
+      <!-- ── SCREEN A: Intro ── -->
+      <div id="apIntroScreen" class="rs-screen rs-active">
+        <div style="padding:0 24px 60px">
+          <div class="ap-card">
+            <div class="ap-card-icon">📊</div>
+            <h2 class="ap-card-title">Employee Attrition Prediction</h2>
+            <div class="ap-intro-body">
+              <p>You are an HR Data Analyst reviewing employee profiles. Your task is to predict whether employees are likely to <strong>leave the organisation</strong> or <strong>remain with the company</strong>.</p>
+              <div class="ap-intro-grid">
+                <div class="ap-intro-col">
+                  <div class="ap-intro-col-hdr">How it works</div>
+                  <ul class="ap-check-list">
+                    <li>Analyse <strong>3 randomly selected employees</strong></li>
+                    <li>Each game gives you <strong>different cases</strong></li>
+                    <li>See how your predictions match the <strong>AI analysis</strong></li>
+                    <li>Consider multiple factors, not just one signal</li>
+                  </ul>
+                </div>
+                <div class="ap-intro-col">
+                  <div class="ap-intro-col-hdr">Factors to consider</div>
+                  <ul class="ap-check-list">
+                    <li>Age &amp; Career Stage</li>
+                    <li>Current Salary</li>
+                    <li>Years of Experience</li>
+                    <li>Leave Patterns</li>
+                    <li>Overall Employment Profile</li>
+                  </ul>
+                </div>
+              </div>
+              <p class="ap-note">Each case has both positive and negative indicators. Think critically about all factors!</p>
+            </div>
+            <button class="ap-btn-primary" onclick="apStartChallenge()">
+              Start Challenge (3 Cases) <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SCREEN B: Challenge ── -->
+      <div id="apChallengeScreen" class="rs-screen">
+        <div style="padding:0 24px 60px">
+          <div class="ap-card">
+            <div class="ap-case-counter" id="apCaseNumber">Case 1 of 3</div>
+            <h2 class="ap-challenge-title" id="apChallengeTitle">Employee Profile</h2>
+            <div class="ap-employee-details">
+              <div class="ap-detail-row">
+                <span class="ap-detail-label">Age</span>
+                <span class="ap-detail-value" id="apEmpAge">—</span>
+              </div>
+              <div class="ap-detail-row">
+                <span class="ap-detail-label">Gender</span>
+                <span class="ap-detail-value" id="apEmpGender">—</span>
+              </div>
+              <div class="ap-detail-row">
+                <span class="ap-detail-label">Current Salary</span>
+                <span class="ap-detail-value" id="apEmpSalary">—</span>
+              </div>
+              <div class="ap-detail-row">
+                <span class="ap-detail-label">Years of Experience</span>
+                <span class="ap-detail-value" id="apEmpExperience">—</span>
+              </div>
+              <div class="ap-detail-row">
+                <span class="ap-detail-label">Leaves Taken (Last Year)</span>
+                <span class="ap-detail-value" id="apEmpLeaves">—</span>
+              </div>
+            </div>
+            <div class="ap-question">Will this employee leave the organisation?</div>
+            <div class="ap-btn-group">
+              <button class="ap-btn-danger" onclick="apSelectAnswer('yes')">👋 Yes, Leave</button>
+              <button class="ap-btn-success" onclick="apSelectAnswer('no')">📌 No, Stay</button>
+            </div>
+            <p class="ap-hint">Take your time to analyse all factors before deciding</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SCREEN C: Result ── -->
+      <div id="apResultScreen" class="rs-screen">
+        <div style="padding:0 24px 60px">
+          <div class="ap-card ap-result-card">
+            <div class="ap-result-icon" id="apResultIcon">—</div>
+            <h2 class="ap-result-title" id="apResultTitle">—</h2>
+            <p class="ap-result-sub" id="apResultSubtitle">—</p>
+            <div class="ap-summary-box">
+              <div class="ap-summary-hdr">📋 Employee Attrition Analysis</div>
+              <div id="apResultSummary">—</div>
+            </div>
+            <div class="rs-actions">
+              <button class="rs-btn-ghost" id="apNextBtn" onclick="apNextCase()">Next Case →</button>
+              <button class="rs-btn-ghost" onclick="apResetChallenge()">↺ Main Menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /rs-wrap -->
+  </div><!-- /step-ap -->
+
+  <!-- STEP MG: MOOD GENERATION -->
+  <div id="step-mg" class="step">
+    <div class="rs-wrap">
+
+      <!-- Back -->
+      <div class="rs-back-bar">
+        <button class="rs-back-btn" onclick="goStep(2)">← Back to AI Tools</button>
+      </div>
+
+      <!-- Hero -->
+      <div class="rs-hero">
+        <div class="rs-hero-pill"><span>😊 Employee Experience · Live Demo</span></div>
+        <h1>AI <em style="background:linear-gradient(135deg,#FF4D8F,#FF6B35);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Mood</em> Generation</h1>
+        <p>Real-time facial emotion recognition with personalised HR wellness insights — powered by AI.</p>
+      </div>
+
+      <!-- ── SCREEN A: Landing ── -->
+      <div id="mgLandingScreen" class="rs-screen rs-active">
+        <div style="padding:0 24px 60px">
+          <div class="mg-land-card">
+            <div class="mg-land-icon">😊</div>
+            <h2 class="mg-land-title">Emotion Detector</h2>
+            <p class="mg-land-sub">Real-time facial emotion recognition with HR insights</p>
+
+            <div class="mg-features-grid">
+              <div class="mg-feature-item">Real-time emotion detection from your webcam</div>
+              <div class="mg-feature-item">7 emotion categories (Happy, Sad, Angry, Neutral…)</div>
+              <div class="mg-feature-item">HR-personalised messages and wellness insights</div>
+              <div class="mg-feature-item">Confidence scoring and stability tracking</div>
+            </div>
+
+            <button class="ap-btn-primary" style="background:linear-gradient(135deg,#FF4D8F,#FF6B35);box-shadow:0 8px 32px rgba(255,77,143,0.35)" onclick="mgStartApp()">
+              Start Application →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SCREEN B: Dashboard ── -->
+      <div id="mgDashboardScreen" class="rs-screen">
+        <div style="padding:0 24px 60px">
+
+          <!-- Dashboard header -->
+          <div class="mg-dash-hdr">
+            <h2 class="mg-dash-title">Emotion-Based Happiness Indicator</h2>
+            <p class="mg-dash-sub">Monitor your emotional state for HR wellness insights</p>
+          </div>
+
+          <!-- Main grid -->
+          <div class="mg-grid">
+
+            <!-- Camera card -->
+            <div class="mg-card">
+              <div class="mg-card-hdr">📹 Live Feed</div>
+              <div class="mg-cam-wrap">
+                <canvas id="mgVideoCanvas" class="mg-canvas"></canvas>
+                <div class="mg-cam-overlay" id="mgCamOverlay">
+                  <div class="mg-cam-placeholder">
+                    <div style="font-size:2.5rem;margin-bottom:10px">📷</div>
+                    <div style="font-size:0.88rem;color:rgba(255,255,255,0.5)">Camera preview will appear here</div>
+                  </div>
+                </div>
+              </div>
+              <div class="mg-cam-controls">
+                <button class="mg-btn-start" id="mgStartBtn" onclick="mgStartCamera()">Start Camera</button>
+                <button class="mg-btn-stop"  onclick="mgStopCamera()">Stop</button>
+                <button class="mg-btn-reset" onclick="mgResetTracker()">Reset</button>
+              </div>
+            </div>
+
+            <!-- Emotion display card -->
+            <div class="mg-card">
+              <div class="mg-card-hdr">😊 Emotion Detection</div>
+
+              <div class="mg-emotion-display">
+                <div class="mg-emotion-emoji" id="mgEmotionEmoji">😐</div>
+                <div class="mg-emotion-label" id="mgEmotionText">Initializing…</div>
+              </div>
+
+              <div class="mg-confidence-wrap">
+                <div class="mg-confidence-row">
+                  <span>Confidence Level</span>
+                  <span id="mgConfidencePct">0%</span>
+                </div>
+                <div class="mg-conf-bar-bg">
+                  <div class="mg-conf-bar-fill" id="mgConfBar" style="width:0%"></div>
+                </div>
+              </div>
+
+              <div class="mg-info-row">
+                <div class="mg-info-box">
+                  <div class="mg-info-lbl">Current Emotion</div>
+                  <div class="mg-info-val" id="mgCurrentEmotion">—</div>
+                </div>
+                <div class="mg-info-box">
+                  <div class="mg-info-lbl">Stable Emotion (2s)</div>
+                  <div class="mg-info-val" id="mgStableEmotion">—</div>
+                </div>
+              </div>
+
+              <div class="mg-status-badge mg-status-stopped" id="mgStatusBadge">🔴 Stopped</div>
+            </div>
+          </div>
+
+          <!-- HR Insights -->
+          <div class="mg-card mg-insights-card">
+            <div class="mg-card-hdr">💼 HR Insights</div>
+            <div id="mgNoMessage" class="mg-no-message">
+              ⭐ Maintain a stable emotion for 2 seconds to receive HR insights
+            </div>
+            <div id="mgHrMessage" class="mg-hr-message" style="display:none">
+              <div class="mg-hr-msg-title" id="mgHrMsgTitle"></div>
+              <div class="mg-hr-msg-text"  id="mgHrMsgText"></div>
+            </div>
+          </div>
+
+          <!-- Back to landing -->
+          <div style="text-align:center;margin-top:8px">
+            <button class="rs-btn-ghost" onclick="mgGoBack()">← Back to Home</button>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /rs-wrap -->
+  </div><!-- /step-mg -->
+
+  <!-- STEP CARICATURE: AI CARICATURE GENERATOR -->
+  <div id="step-caricature" class="step">
+
+
+    <div class="cg-wrap">
+      <!-- Back button -->
+      <div class="rs-back-bar">
+        <button class="rs-back-btn" onclick="caricatureStopCamera();goStep(2)">← Back to AI Tools</button>
+      </div>
+
+      <!-- Hero -->
+      <div class="rs-hero">
+        <div class="rs-hero-pill"><span>🎨 Creative AI · Live Demo</span></div>
+        <h1>AI <em>Caricature</em> Generator</h1>
+        <p>Snap a selfie or upload a photo, share your interests, and watch AI create a fun personalised caricature — just for you.</p>
+      </div>
+
+      <!-- Form card -->
+      <div class="cg-outer">
+        <div class="cg-card">
+          <form id="caricatureForm" autocomplete="off">
+
+            <!-- Full Name -->
+            <div class="cg-field">
+              <label class="cg-label" for="caricature-name">
+                <span>👤</span> Full Name <span style="color:#FF4D8F">*</span>
+              </label>
+              <input class="cg-input" type="text" id="caricature-name"
+                placeholder="Enter your name"
+                autocomplete="name" required>
+            </div>
+
+            <!-- Email -->
+            <div class="cg-field">
+              <label class="cg-label" for="caricature-email">
+                <span>📧</span> Email Address <span style="color:#FF4D8F">*</span>
+              </label>
+              <input class="cg-input" type="email" id="caricature-email"
+                placeholder="your.email@gmail.com"
+                autocomplete="email" inputmode="email" required>
+            </div>
+
+            <!-- Interest / Hobby -->
+            <!-- <div class="cg-field">
+              <label class="cg-label" for="caricature-interest">
+                <span>💡</span> Your Interest / Hobby <span style="color:#FF4D8F">*</span>
+              </label>
+              <input class="cg-input" type="text" id="caricature-interest"
+                placeholder="e.g., Photography, Gaming, Cooking, Music, Sports"
+                autocomplete="off" required>
+            </div> -->
+
+            <!-- Photo upload / camera -->
+            <div class="cg-field" style="margin-bottom:6px">
+              <div class="cg-photo-label">
+                <span>📸</span> Upload Photo or Take Camera Photo <span style="color:#FF4D8F">*</span>
+              </div>
+
+              <!-- Take Photo / Upload Photo buttons -->
+              <div class="cg-btn-row">
+                <button type="button" class="cg-photo-btn" id="caricature-cameraBtn"
+                  onclick="caricatureCameraClick(event)">
+                  📷 Take Photo
+                </button>
+                <button type="button" class="cg-photo-btn"
+                  onclick="document.getElementById('caricature-fileInput').click()">
+                  📁 Upload Photo
+                </button>
+              </div>
+
+              <!-- Drop / click area -->
+              <div id="caricature-uploadWrapper">
+                <label class="cg-upload-label" for="caricature-fileInput">
+                  <span class="cg-upload-main">
+                    <span>📸</span> Click to upload or drag file here
+                  </span>
+                  <span class="cg-upload-sub">(JPG, PNG, GIF, WebP — Max 10MB)</span>
+                </label>
+                <input type="file" id="caricature-fileInput"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  style="display:none">
+              </div>
+
+              <!-- Live camera -->
+              <div class="cg-camera-container" id="caricature-cameraContainer">
+                <div class="cg-camera-viewport">
+                  <video id="caricature-cameraPreview"
+                    autoplay playsinline muted></video>
+                  <div class="cg-live-badge">
+                    <span class="cg-live-dot"></span> LIVE
+                  </div>
+                </div>
+                <div class="cg-camera-controls">
+                  <button type="button" class="cg-cam-capture"
+                    onclick="caricatureCapturePhoto()">
+                    📸 Capture Photo
+                  </button>
+                  <button type="button" class="cg-cam-close"
+                    onclick="caricatureStopCamera()">
+                    ❌ Close Camera
+                  </button>
+                </div>
+              </div>
+
+              <canvas id="caricature-canvas" style="display:none"></canvas>
+              <div id="caricature-fileName" class="cg-filename"></div>
+            </div>
+
+            <!-- Spinner -->
+            <div class="cg-spinner" id="caricature-spinner">
+              <div class="cg-spinner-circle"></div>
+              <p>Processing…</p>
+            </div>
+
+            <!-- Submit -->
+            <button type="button" class="cg-submit"
+              id="caricature-submitBtn" onclick="caricatureSubmit()">
+              ✨ Generate Caricature
+            </button>
+
+            <!-- Feedback message -->
+            <div class="cg-message" id="caricature-message"></div>
+
+          </form>
+        </div>
+
+        <p class="cg-footer-note">
+          ✨ Your personalised caricature will be generated based on your interests and sent to your email!
+        </p>
+      </div><!-- /cg-outer -->
+
+    </div><!-- /cg-wrap -->
+  </div><!-- /step-caricature -->
+
+</section><!-- /tab-experience -->
+
+<!-- ══════════════ TAB 2: AI @ iHits ══════════════ -->
+<section id="tab-ai-at-ihits" class="tab-section">
+  <div class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="page-hero-inner">
+      <h1>AI @ iHits</h1>
+      <p>A comprehensive suite of intelligent HR capabilities built to transform how organisations hire, engage, and grow.</p>
+    </div>
+  </div>
+  <div class="ai-features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon">📝</div>
+      <h3>AI-Powered Job Description Generation</h3>
+      <p>Automatically generates comprehensive job descriptions based on designation, industry, skills, and organisational requirements.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🔍</div>
+      <h3>Smart Resume Screening & Ranking</h3>
+      <p>Uses AI to compare resumes against generated job descriptions and shortlist the most suitable candidates with precision.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🎨</div>
+      <h3>AI Caricature Generation</h3>
+      <p>Generates professional and creative caricatures for employee engagement, events, and internal branding initiatives.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📄</div>
+      <h3>Document Intelligence Suite</h3>
+      <p>Automated extraction of data from Passports, Visas, Emirates IDs, and Labour Cards with high accuracy and reduced manual entry.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">💬</div>
+      <h3>ESSA – Employee Self-Service AI Assistant</h3>
+      <p>An intelligent chatbot answering HR-related queries, policies, leave information, attendance details, and employee support requests.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📊</div>
+      <h3>Employee Attrition Prediction Engine</h3>
+      <p>Predicts potential employee resignations using historical HR patterns, attendance behaviour, performance trends, and engagement indicators.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🎓</div>
+      <h3>AI E-Learning Content Creator</h3>
+      <p>Automatically creates training materials, learning modules, assessments, and knowledge validation content at scale.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ TAB 3: OUR CLIENTS ══════════════ -->
+<section id="tab-clients" class="tab-section">
+  <div class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="page-hero-inner">
+      <h1>Trusted Across Industries</h1>
+      <p>From healthcare to hospitality, iHits powers HR transformation for organisations of every size and sector.</p>
+    </div>
+  </div>
+  <div class="clients-section">
+    <h2>Industries We Serve</h2>
+    <p class="sub">Click an industry to see our clients.</p>
+    <div class="industry-tabs">
+      <button class="industry-tab-btn active" onclick="selectIndustry(this,'healthcare')"><span class="itab-icon">🏥</span> Healthcare</button>
+      <button class="industry-tab-btn" onclick="selectIndustry(this,'manufacturing')"><span class="itab-icon">🏭</span> Manufacturing</button>
+      <button class="industry-tab-btn" onclick="selectIndustry(this,'retail')"><span class="itab-icon">🛍</span> Retail</button>
+      <button class="industry-tab-btn" onclick="selectIndustry(this,'education')"><span class="itab-icon">🎓</span> Education</button>
+      <button class="industry-tab-btn" onclick="selectIndustry(this,'hospitality')"><span class="itab-icon">🏨</span> Hospitality</button>
+      <button class="industry-tab-btn" onclick="selectIndustry(this,'it')"><span class="itab-icon">💻</span> IT & Services</button>
+      <button class="industry-tab-btn" onclick="selectIndustry(this,'logistics')"><span class="itab-icon">🚛</span> Logistics</button>
+      <button class="industry-tab-btn" onclick="selectIndustry(this,'banking')"><span class="itab-icon">🏦</span> Banking & Finance</button>
+      <button class="industry-tab-btn" onclick="selectIndustry(this,'auto')"><span class="itab-icon">🚗</span> Automobile</button>
+      <button class="industry-tab-btn" onclick="selectIndustry(this,'jewellery')"><span class="itab-icon">💎</span> Jewellery</button>
+    </div>
+    <div id="panel-healthcare" class="industry-panel active">
+      <div class="industry-panel-inner">
+        <div class="industry-panel-header"><div class="big-icon">🏥</div><div><h3>Healthcare</h3><p>Streamlining HR for hospitals, clinics, and healthcare networks.</p></div></div>
+
+        <div class="healthcare-partners">
+    
+<div class="panel-features">
+          <div class="panel-feature"><span class="feat-dot"></span>Believers Church Medical College</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Jubilee Mission</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Azzezia Medical College</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Pondicherry Institute of Medical College</div>
+          <div class="panel-feature"><span class="feat-dot"></span>KIMS Hospital</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Rajagiri Hospital</div>
+           <div class="panel-feature"><span class="feat-dot"></span>Caritas</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Sunrise</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Meditrina</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Vijaya Hospital</div>
+           <div class="panel-feature"><span class="feat-dot"></span>Parumala Hospital</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Giridar eye</div>
+          <div class="panel-feature"><span class="feat-dot"></span>PRS</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Giridar eye</div>
+          <div class="panel-feature"><span class="feat-dot"></span>PRS</div>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div id="panel-manufacturing" class="industry-panel">
+      <div class="industry-panel-inner">
+        <div class="industry-panel-header"><div class="big-icon">🏭</div><div><h3>Manufacturing</h3><p>Optimising workforce operations for factories and production units.</p></div></div>
+        <div class="panel-features">
+          <div class="panel-feature"><span class="feat-dot"></span>Labour Card & Visa Processing</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Smart Workforce Scheduling</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Safety Training E-Learning</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Resume Screening & Ranking</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Attrition Prediction Engine</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Document Intelligence Suite</div>
+        </div>
+      </div>
+    </div>
+    <div id="panel-retail" class="industry-panel">
+      <div class="industry-panel-inner">
+        <div class="industry-panel-header"><div class="big-icon">🛍</div><div><h3>Retail</h3><p>Empowering retail chains with agile, intelligent people management.</p></div></div>
+        <div class="panel-features">
+          <div class="panel-feature"><span class="feat-dot"></span>Seasonal Hiring Automation</div>
+          <div class="panel-feature"><span class="feat-dot"></span>AI Job Description Generator</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Employee Self-Service Portal</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Onboarding Document Extraction</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Sales Team Training Content</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Staff Engagement Analytics</div>
+        </div>
+      </div>
+    </div>
+    <div id="panel-education" class="industry-panel">
+      <div class="industry-panel-inner">
+        <div class="industry-panel-header"><div class="big-icon">🎓</div><div><h3>Education</h3><p>Supporting schools, universities, and edtech platforms with smart HR tools.</p></div></div>
+        <div class="panel-features">
+          <div class="panel-feature"><span class="feat-dot"></span>Faculty Recruitment Automation</div>
+          <div class="panel-feature"><span class="feat-dot"></span>AI E-Learning Content Creator</div>
+          <div class="panel-feature"><span class="feat-dot"></span>HR Policy Chatbot (ESSA)</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Leave & Attendance Management</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Document Verification Suite</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Performance Analytics</div>
+        </div>
+      </div>
+    </div>
+    <div id="panel-hospitality" class="industry-panel">
+      <div class="industry-panel-inner">
+        <div class="industry-panel-header"><div class="big-icon">🏨</div><div><h3>Hospitality</h3><p>Powering hotels, resorts, and F&B groups with seamless workforce solutions.</p></div></div>
+        <div class="panel-features">
+          <div class="panel-feature"><span class="feat-dot"></span>High-Volume Hiring Automation</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Multilingual HR Assistant</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Visa & Passport Data Extraction</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Training Module Generation</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Attrition Prediction Engine</div>
+          <div class="panel-feature"><span class="feat-dot"></span>AI Caricature for Events</div>
+        </div>
+      </div>
+    </div>
+    <div id="panel-it" class="industry-panel">
+      <div class="industry-panel-inner">
+        <div class="industry-panel-header"><div class="big-icon">💻</div><div><h3>IT & Services</h3><p>Helping tech companies hire faster and retain top talent with AI.</p></div></div>
+        <div class="panel-features">
+          <div class="panel-feature"><span class="feat-dot"></span>Technical JD Generation</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Smart Resume Screening</div>
+          <div class="panel-feature"><span class="feat-dot"></span>ESSA for Remote Teams</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Attrition Risk Prediction</div>
+          <div class="panel-feature"><span class="feat-dot"></span>AI Upskilling Content</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Employee Engagement AI</div>
+        </div>
+      </div>
+    </div>
+    <div id="panel-logistics" class="industry-panel">
+      <div class="industry-panel-inner">
+        <div class="industry-panel-header"><div class="big-icon">🚛</div><div><h3>Logistics</h3><p>Keeping logistics operations moving with efficient, compliant workforce management.</p></div></div>
+        <div class="panel-features">
+          <div class="panel-feature"><span class="feat-dot"></span>Driver & Fleet Staff Recruitment</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Licence & Document Processing</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Compliance Training Automation</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Shift Attendance Tracking</div>
+          <div class="panel-feature"><span class="feat-dot"></span>HR Self-Service Chatbot</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Attrition Risk Analytics</div>
+        </div>
+      </div>
+    </div>
+    <div id="panel-banking" class="industry-panel">
+      <div class="industry-panel-inner">
+        <div class="industry-panel-header"><div class="big-icon">🏦</div><div><h3>Banking & Finance</h3><p>Enabling financial institutions to hire compliantly and retain high-performers.</p></div></div>
+        <div class="panel-features">
+          <div class="panel-feature"><span class="feat-dot"></span>Regulatory Compliance Training</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Smart Candidate Screening</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Document Intelligence Suite</div>
+          <div class="panel-feature"><span class="feat-dot"></span>ESSA Policy Chatbot</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Attrition Prediction Engine</div>
+          <div class="panel-feature"><span class="feat-dot"></span>AI Performance Analytics</div>
+        </div>
+      </div>
+    </div>
+    <div id="panel-auto" class="industry-panel">
+      <div class="industry-panel-inner">
+        <div class="industry-panel-header"><div class="big-icon">🚗</div><div><h3>Automobile</h3><p>Driving HR excellence for dealerships, service centres, and auto manufacturers.</p></div></div>
+        <div class="panel-features">
+          <div class="panel-feature"><span class="feat-dot"></span>Technical Role JD Automation</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Resume Screening & Ranking</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Onboarding Document Extraction</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Sales Team Training AI</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Attrition Risk Prediction</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Employee Self-Service Portal</div>
+        </div>
+      </div>
+    </div>
+    <div id="panel-jewellery" class="industry-panel">
+      <div class="industry-panel-inner">
+        <div class="industry-panel-header"><div class="big-icon">💎</div><div><h3>Jewellery</h3><p>Supporting jewellery brands and retailers with precision workforce management.</p></div></div>
+        <div class="panel-features">
+          <div class="panel-feature"><span class="feat-dot"></span>Retail Staff Recruitment AI</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Document Verification Suite</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Employee Engagement Caricatures</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Product Knowledge E-Learning</div>
+          <div class="panel-feature"><span class="feat-dot"></span>HR Policy Chatbot (ESSA)</div>
+          <div class="panel-feature"><span class="feat-dot"></span>Attrition Analytics</div>
+        </div>
+      </div>
+    </div>
+    <div class="cred-row">
+      <div class="cred-card reveal">
+        <div class="num">350+</div>
+        <div class="lbl">Trusted Organisations</div>
+      </div>
+      <div class="cred-card reveal">
+        <div class="num">300,000+</div>
+        <div class="lbl">Users Supported</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ TAB 4: EXPLORE iHITS ══════════════ -->
+<section id="tab-explore" class="tab-section">
+  <div class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="page-hero-inner">
+      <h1>Explore iHits</h1>
+      <p>A complete ecosystem of enterprise solutions — built to simplify operations, empower people, and accelerate growth.</p>
+    </div>
+  </div>
+  <div class="explore-grid">
+    <div class="explore-card reveal">
+      <span class="explore-card-icon">🏢</span>
+      <h3>About Us</h3>
+      <ul>
+        <li>Company Overview</li>
+        <li>Our Expertise</li>
+        <li>Our Mission</li>
+      </ul>
+    </div>
+    <div class="explore-card reveal">
+      <span class="explore-card-icon">⚙️</span>
+      <h3>Product</h3>
+      <ul>
+        <li><a href="https://ihitstech.com/decisions-plus-hrms">HRMS</a></li>
+        <li><a href="https://ihitstech.com/decisions-plus-adms">DMS</a></li>
+        <li><a href="https://ihitstech.com/decisions-plus-erp">ERP</a></li>
+           <li><a href="https://ihitstech.com/decisions-plus-fam">FAMS</a></li>
+       
+      </ul>
+    </div>
+    <div class="explore-card reveal">
+      <span class="explore-card-icon">📦</span>
+      <h3>Resources</h3>
+      <ul>
+        <li>Company Brochure</li>
+        <li>Product Brochures</li>
+        <li><a href="https://ihitstech.com/contactus">Contact Information</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="demo-banner reveal">
+    <div class="demo-banner-bg"></div>
+    <div class="demo-banner-content">
+      <h2>Ready to See iHits in Action?</h2>
+      <p>Connect with our team and experience how AI can transform your HR operations.</p>
+      <button class="btn-accent bookdemoalink"><a href="https://ihitstech.com/">🚀 Book a Demo</a> </button>
+    </div>
+  </div>
+</section>
+
+
+
+  <script src="app.js"></script>
 </body>
 </html>
